@@ -483,9 +483,11 @@ BROWSERBASE_SESSION_TIMEOUT=1800
 # Inactivity timeout before auto-cleanup in seconds (default: 120)
 BROWSER_INACTIVITY_TIMEOUT=120
 
-# Local browser engine: auto (default Chrome), lightpanda, or chrome.
-# Equivalent to browser.engine in config.yaml. Applies to the built-in
-# browser tools / agent-browser path.
+# Local browser engine. Applies to the built-in browser tools
+# (agent-browser path). Equivalent to browser.engine in config.yaml.
+#   auto       — agent-browser's default (currently Chrome)
+#   lightpanda — Lightpanda
+#   chrome     — force Chrome explicitly
 AGENT_BROWSER_ENGINE=auto
 
 # Extra Chromium launch flags (comma- or newline-separated). Hermes auto-injects
