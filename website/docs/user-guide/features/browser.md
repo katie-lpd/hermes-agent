@@ -355,34 +355,6 @@ Hermes drives Lightpanda through `agent-browser` over CDP, the same way it drive
 
 **Automatic Chrome fallback.** Lightpanda doesn't yet cover everything Chrome does, so the integration is non-disruptive: Lightpanda handles the actions it supports, and Hermes transparently retries on Chrome for anything it doesn't. The supported set covers the core agent workflow — navigate, snapshot, click, type, scroll, back, press, and eval. Actions that fall back to Chrome include screenshots (Lightpanda has no graphical renderer), PDF generation, file uploads, and clipboard operations. Because Lightpanda skips visual rendering, `browser_vision` is pre-routed straight to Chrome.
 
-#### Using Lightpanda with Browser Use mode
-
-The `browser.engine` setting above applies to the built-in browser tools (the local `agent-browser` path). **Browser Use mode** (the default `browser_exec` harness) resolves its own CDP target and does not read `browser.engine`, so setting the engine alone won't route the harness through Lightpanda. Instead, point the harness at a Lightpanda CDP endpoint.
-
-Start Lightpanda in CDP server mode:
-
-```bash
-lightpanda serve --host 127.0.0.1 --port 9222
-```
-
-Then give Hermes that endpoint via `browser.cdp_url`, which Browser Use mode honors when resolving its target:
-
-```yaml
-# ~/.hermes/config.yaml
-browser:
-  cdp_url: http://127.0.0.1:9222
-```
-
-Hermes resolves this to the WebSocket endpoint and hands it to the harness, so `browser_exec` scripts run against Lightpanda. Confirm with a simple task:
-
-```text
-Visit https://news.ycombinator.com and list the top 5 story titles.
-```
-
-The core harness workflow runs on Lightpanda today: navigating, reading the page, DOM extraction via `js(...)`, the accessibility tree (`cdp("Accessibility.getFullAXTree")`), and typing into inputs. One thing behaves differently: because Lightpanda has no visual renderer, **screenshots return a placeholder**, so any screenshot-based step (including visual verification) needs Chrome.
-
-Unlike the built-in tools, Browser Use mode has no per-action Chrome fallback: a `browser_exec` script is opaque to Hermes, so it can't retry individual actions on Chrome. For workflows that need screenshots, use the built-in tools with `browser.engine: lightpanda` (which does fall back to Chrome per action), or run the harness against Chrome directly.
-
 ### Local Chromium-family browser via CDP (`/browser connect`)
 
 Instead of a cloud provider, you can attach Hermes browser tools to your own running Chrome, Brave, Chromium, or Edge instance via the Chrome DevTools Protocol (CDP). This is useful when you want to see what the agent is doing in real-time, interact with pages that require your own cookies/sessions, or avoid cloud browser costs.
